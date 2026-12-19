@@ -1,0 +1,7 @@
+Dockerfile
+nginx.conf
+.dockerignore
+.vercelignore
+.gitignore
+.github
+README-DOCKER.md

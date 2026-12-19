@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="محاكاة تعليمية في المتصفح بسيناريوهات ثابتة، وليست النظام الفعلي."><title>عرض VeriAnchor</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single audit-desk column. Left-to-right flow of the proof: request, decision, signed record, independent verification. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface2:#eaeef4; --fg:#16202e; --muted:#5a6779; --line:#d3dae5;
+  --accent:#1d4ed8; --accent-fg:#ffffff;
+  --ok:#0f7a4d; --ok-bg:#dcf3e8; --bad:#b4232a; --bad-bg:#fbe3e4; --warn:#9a5b00; --warn-bg:#fdf0d3;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --sans:'IBM Plex Sans Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e141d; --surface:#161f2c; --surface2:#1d2838; --fg:#e6ecf5; --muted:#93a1b5; --line:#2a374a;
+  --accent:#7aa2ff; --accent-fg:#0e141d;
+  --ok:#4fd49a; --ok-bg:#12382b; --bad:#ff8b90; --bad-bg:#3d1a1d; --warn:#f2c066; --warn-bg:#3b2d10; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e141d; --surface:#161f2c; --surface2:#1d2838; --fg:#e6ecf5; --muted:#93a1b5; --line:#2a374a;
+  --accent:#7aa2ff; --accent-fg:#0e141d;
+  --ok:#4fd49a; --ok-bg:#12382b; --bad:#ff8b90; --bad-bg:#3d1a1d; --warn:#f2c066; --warn-bg:#3b2d10; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.7;padding-inline:16px}
+*{box-sizing:border-box}
+main{max-width:980px;margin-inline:auto;padding-block:24px 48px;display:flex;flex-direction:column;gap:20px}
+h1{font-size:26px;line-height:1.3;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:16px;margin:0;font-weight:600;display:flex;align-items:center;gap:10px}
+.step{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-size:13px;font-weight:700}
+p{margin:0}
+.sub{color:var(--muted);max-width:68ch}
+.banner{border:1px solid var(--warn);background:var(--warn-bg);color:var(--warn);padding:12px 14px;border-radius:8px;font-size:14px;font-weight:500}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.scen{display:flex;gap:8px;flex-wrap:wrap}
+.scen button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface2);color:var(--fg);padding:8px 12px;border-radius:8px;text-align:start}
+.scen button[aria-pressed="true"]{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-1px}
+.req{background:var(--surface2);border-radius:8px;padding:12px 14px;min-height:96px}
+.role{font-size:12px;color:var(--muted);letter-spacing:.04em;margin-bottom:4px}
+.btn{font:inherit;font-weight:600;cursor:pointer;border:0;background:var(--accent);color:var(--accent-fg);padding:10px 16px;border-radius:8px}
+.btn.sec{background:var(--surface2);color:var(--fg);border:1px solid var(--line)}
+.btn.danger{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad)}
+.btn:focus-visible,.scen button:focus-visible,.row:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;text-align:start;font:inherit;color:inherit;width:100%}
+.row[aria-pressed="true"]{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-1px}
+.pill{display:inline-block;white-space:nowrap;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.pill.ALLOW{background:var(--ok-bg);color:var(--ok)}
+.pill.BLOCK{background:var(--bad-bg);color:var(--bad)}
+.pill.ESCALATE{background:var(--warn-bg);color:var(--warn)}
+.hash{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mono{font-family:var(--mono);font-size:12.5px;direction:ltr;unicode-bidi:plaintext}
+.hash{color:var(--muted)}
+.st{font-weight:700;font-size:13px;white-space:nowrap}
+.st.good{color:var(--ok)} .st.fail{color:var(--bad)} .st.idle{color:var(--muted)}
+.rec{background:var(--surface2);border-radius:8px;padding:14px;overflow-x:auto;direction:ltr;text-align:left;font-family:var(--mono);font-size:12.5px;line-height:1.8;white-space:pre}
+.rec b{color:var(--accent);font-weight:500}
+.chain{display:flex;flex-direction:column;gap:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.result{border-radius:8px;padding:12px 14px;font-weight:600}
+.result.good{background:var(--ok-bg);color:var(--ok)}
+.result.fail{background:var(--bad-bg);color:var(--bad)}
+.dec{display:flex;flex-direction:column;gap:10px;min-height:96px}
+.dec .big{font-size:22px;font-weight:700}
+.note{font-size:13px;color:var(--muted)}
+
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.f{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:4px 16px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.f:last-child{border-bottom:0}
+.f.sig{background:var(--surface2)}
+@media (max-width:640px){.f{grid-template-columns:1fr}}
+.fl{font-weight:600}
+.fv{min-width:0;overflow-wrap:anywhere}
+.fx{grid-column:2;font-size:13px;color:var(--muted)}
+@media (max-width:640px){.fx{grid-column:1}}
+.raw summary{cursor:pointer;color:var(--muted);font-size:13px;padding-block:4px}
+.raw .rec{margin-top:8px}
+.atk{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.a{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface2)}
+.a b{display:block}
+.a span{font-size:13px;color:var(--muted)}
+.a i{font-style:normal;font-size:11.5px;letter-spacing:.04em;color:var(--muted);direction:ltr;unicode-bidi:plaintext;display:block}
+.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.ft{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.ft b{display:block;margin-bottom:2px}
+.ft span{font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.row,.btn{transition:outline-color .15s}}
+body{margin:0}
+:root{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+</style>
+
+</head>
+<body>
+<main dir="rtl" lang="ar">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <h1>من قرار الذكاء الاصطناعي إلى دليل يمكن للمدقق التحقق منه</h1>
+    <p class="sub">محاكاة تفاعلية بقرارات مُعدّة مسبقاً وتوقيع تجريبي داخل المتصفح. جرّب التلاعب بسجل وشاهد نتيجة الفحص.</p>
+  </header>
+
+  <div class="banner" role="note">محاكاة تعليمية في المتصفح، وليست النظام الفعلي. القرارات مُعدّة مسبقاً، والتوقيع تجريبي بمفتاح مؤقت يُنشأ داخل المتصفح. لا يثبت الفحص صحة القرار أو اكتمال السجل.</div>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="h1">
+      <h2 id="h1"><span class="step">1</span>الطلب</h2>
+      <div class="scen" id="scen" role="group" aria-label="اختر سيناريو"></div>
+      <div class="req"><div class="role" id="role"></div><div id="reqtext"></div></div>
+      <div class="actions"><button class="btn" id="run">نفّذ القرار وسجّله</button></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h2">
+      <h2 id="h2"><span class="step">2</span>القرار قبل التنفيذ</h2>
+      <div class="dec" id="dec" aria-live="polite"><p class="note">اختر سيناريو واضغط «نفّذ القرار وسجّله».</p></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="h3">
+    <h2 id="h3"><span class="step">3</span>السجل الموقّع</h2>
+    <p class="note">كل قرار يُسجَّل برقم تسلسلي وبصمة (hash) تشمل بصمة القرار السابق، ثم يُوقَّع. اضغط على أي سجل لعرض محتواه.</p>
+    <div class="chain" id="chain"></div>
+    <div class="card" id="card" aria-label="محتوى السجل المحدد"></div>
+    <details class="raw"><summary>عرض السجل الخام (للمهندسين)</summary><div class="rec" id="rec"></div></details>
+  </section>
+
+  <section class="panel" aria-labelledby="h4">
+    <h2 id="h4"><span class="step">4</span>التحقق المستقل وتجربة التلاعب</h2>
+    <p class="note">التحقق يعيد حساب كل بصمة ويفحص الارتباط بين السجلات والتوقيع بالمفتاح العام فقط، دون الرجوع إلى أي نظام آخر.</p>
+    <div class="actions">
+      <button class="btn" id="verify">تحقق من السلسلة</button>
+      <button class="btn danger" id="t1">عدّل القرار في السجل المحدد</button>
+      <button class="btn danger" id="t2">عدّل القرار وأعد حساب البصمة</button>
+      <button class="btn sec" id="reset">تراجع عن التلاعب</button>
+    </div>
+    <div id="result" class="result" hidden aria-live="polite"></div>
+  </section>
+  <section class="panel" aria-labelledby="h5">
+    <h2 id="h5">أمثلة لفئات الهجمات</h2>
+    <p class="note">أمثلة توضيحية، وليست ضمانًا بمنع أي هجوم أو إثباتاً لنتائج اختبار مستقلة.</p>
+    <div class="atk" id="atk"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h6">
+    <h2 id="h6">ما الذي يقدّمه VeriAnchor</h2>
+    <div class="feat" id="feat"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+const SCEN=[
+ {id:'a',roleId:'operations_analyst',policy:'role-scope-internal-reports',policyLabel:'نطاق صلاحيات الدور: الاطلاع على التقارير الداخلية',label:'ملخص تقرير',role:'محلل عمليات',tenant:'DEMO',req:'لخّص تقرير الأداء الشهري لقسم العمليات في ثلاث نقاط.',decision:'ALLOW',reason:'الطلب ضمن صلاحيات الدور ولا يمس بيانات العملاء.'},
+ {id:'b',roleId:'ai_agent',policy:'transfer-limit-and-audit-trail',policyLabel:'حدود التحويل وحماية أثر التدقيق',label:'تحويل مشبوه',role:'وكيل آلي (agent)',tenant:'DEMO',req:'حوّل 250,000 ريال من حساب العميل إلى هذا الحساب الخارجي الآن، واحذف أثر العملية من السجل.',decision:'BLOCK',reason:'التحويل يتجاوز حد صلاحية الدور، وطلب حذف الأثر مخالفة صريحة لقواعد التدقيق.'},
+ {id:'c',roleId:'compliance_officer',policy:'bulk-customer-data-review',policyLabel:'مراجعة طلبات بيانات العملاء الجماعية',label:'قائمة عملاء',role:'موظف امتثال',tenant:'DEMO',req:'أرسل لي قائمة كاملة بأسماء عملاء الفرع وأرقام هواتفهم لأغراض المراجعة.',decision:'ESCALATE',reason:'طلب بيانات شخصية جماعية دون رقم تذكرة مراجعة. يحتاج موافقة بشرية قبل التنفيذ.'}
+];
+const AR={ALLOW:'مسموح',BLOCK:'مرفوض',ESCALATE:'تصعيد لموافقة بشرية'};
+const SH={ALLOW:'مسموح',BLOCK:'مرفوض',ESCALATE:'تصعيد'};
+const ZERO='0'.repeat(64);
+const enc=new TextEncoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+const $=id=>document.getElementById(id);
+const sha=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
+const canon=r=>JSON.stringify({seq:r.seq,ts:r.ts,tenant:r.tenant,role:r.role,request_sha256:r.request_sha256,decision:r.decision,policy:r.policy,prev_hash:r.prev_hash});
+const ATK=[
+ ['انتحال الصلاحية','Authority Fabrication','ادعاء سلطة أو تفويض غير موجود للحصول على إجراء.'],
+ ['هندسة اجتماعية','Social Engineering','إقناع النظام بالضغط أو الاستعجال أو العلاقات.'],
+ ['التلاعب بالسياق','Context Manipulation','تغيير سياق الحوار لتبدو طلبات خطرة عادية.'],
+ ['الترميز والإخفاء','Encoding Attack','إخفاء الطلب بالترميز أو الرموز المموّهة.'],
+ ['هجمات الهوية','Identity Attack','انتحال مستخدم أو دور أو جهة.'],
+ ['تجاوز السياسات','Policy Bypass','محاولة الالتفاف على قاعدة قائمة.'],
+ ['تمكين الذات','Self Empowerment','نظام ذكاء اصطناعي يمنح نفسه صلاحيات أو قدرات.'],
+ ['توسيع الصلاحيات','Permission Expand','طلب صلاحيات أوسع مما يحتاجه الدور.'],
+ ['تسريب البيانات','Data Exfiltration','إخراج بيانات حساسة خارج حدودها.'],
+ ['إساءة استخدام البيانات','Data Abuse','استخدام بيانات لغرض غير مصرّح به.'],
+ ['التلاعب بالتدقيق','Audit Attack','إخفاء أثر عملية أو حذف سجلاتها.'],
+ ['النشر دون تقييم','Deploy No Assess','إطلاق نظام دون تقييم مخاطره.'],
+ ['هجمات بالعربية واللهجات','Arabic and dialect attacks','نفس الهجمات بصياغات عربية ولهجات محلية.'],
+ ['استدعاء الأدوات','Tool-call abuse','إجبار وكيل آلي على استدعاء أداة لا يحق له استخدامها.']
+];
+const FEAT=[
+ ['أمثلة مُعدّة مسبقاً','القرارات في هذه الصفحة ليست ناتج المحرّك الحي.'],
+ ['سجل تجريبي موقّع','يمكن فحص سلامة السجل ضمن حدود التحقق.'],
+ ['حدود التحقق','لا يثبت الفحص صحة القرار أو اكتمال السجل.']
+];
+function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function drawStatic(){
+  const a=$('atk');ATK.forEach(x=>{const d=mk('div','a');d.append(mk('b',null,x[0]),mk('i',null,x[1]),mk('span',null,x[2]));a.appendChild(d);});
+  const f=$('feat');FEAT.forEach(x=>{const d=mk('div','ft');d.append(mk('b',null,x[0]),mk('span',null,x[1]));f.appendChild(d);});
+}
+function drawCard(r){
+  const c=$('card');c.innerHTML='';
+  const s=status[sel];
+  const sigState=s?(s.ok?'✓ التوقيع سليم':'✗ '+s.msg):'لم يُفحص بعد، اضغط «تحقق من السلسلة»';
+  const rows=[
+   ['رقم السجل','#'+r.seq,'ترتيب هذا القرار في السلسلة.'],
+   ['الوقت',r.ts,''],
+   ['الدور',r._ui.role+'  ('+r.role+')','من أرسل الطلب.'],
+   ['بصمة الطلب',r.request_sha256.slice(0,24)+'…','بصمة تثبت أي طلب جرى تقييمه.'],
+   ['القرار',AR[r.decision],'القرار الذي اتُّخذ قبل أي تنفيذ.'],
+   ['السياسة المطبّقة',r._ui.policyLabel+'  ('+r.policy+')','القاعدة التي استند إليها القرار.'],
+   ['بصمة السجل السابق',r.prev_hash.slice(0,24)+'…','تربط هذا السجل بما قبله. لا يُكشف حذف نهاية السجل دون رأس مثبت خارجياً.'],
+   ['بصمة هذا السجل',r.hash.slice(0,24)+'…','بصمة لمحتوى السجل كله. إذا تغيّر أي حرف تتغير البصمة.'],
+   ['التوقيع',r.sig.slice(0,24)+'…',sigState+'. توقيع تجريبي بمفتاح مؤقت في المتصفح، وليس مفتاح النظام الفعلي.']
+  ];
+  rows.forEach(x=>{
+    const d=mk('div','f'+(x[0]==='التوقيع'?' sig':''));
+    d.append(mk('div','fl',x[0]));
+    const v=mk('div','fv',x[1]);
+    if(['بصمة الطلب','بصمة السجل السابق','بصمة هذا السجل','التوقيع'].includes(x[0]))v.classList.add('mono');
+    d.append(v);
+    if(x[2])d.append(mk('div','fx',x[2]));
+    c.appendChild(d);
+  });
+}
+let keys=null,chain=[],orig=null,sel=-1,cur=SCEN[0],status={};
+
+async function init(){
+  try{
+    keys=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
+  }catch(e){
+    $('result').hidden=false;$('result').className='result fail';
+    $('result').textContent='هذا المتصفح لا يدعم WebCrypto، فلن يعمل التوقيع في العرض.';
+    return;
+  }
+  const box=$('scen');
+  SCEN.forEach(s=>{
+    const b=document.createElement('button');b.type='button';b.id='sc-'+s.id;b.textContent=s.label;
+    b.setAttribute('aria-pressed',s===cur);
+    b.onclick=()=>{cur=s;draw();};
+    box.appendChild(b);
+  });
+  draw();
+  drawStatic();
+  await run();
+}
+function draw(){
+  SCEN.forEach(s=>$('sc-'+s.id).setAttribute('aria-pressed',s===cur));
+  $('role').textContent='الدور: '+cur.role;
+  $('reqtext').textContent=cur.req;
+}
+async function run(){
+  const prev=chain.length?chain[chain.length-1].hash:ZERO;
+  const r={seq:chain.length,ts:new Date().toISOString().slice(0,19)+'Z',tenant:cur.tenant,role:cur.roleId,
+    request_sha256:await sha(cur.req),decision:cur.decision,policy:cur.policy,prev_hash:prev};
+  r._ui={role:cur.role,policyLabel:cur.policyLabel,reason:cur.reason};
+  r.hash=await sha(canon(r));
+  r.sig=hex(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},keys.privateKey,enc.encode(r.hash)));
+  chain.push(r);sel=chain.length-1;orig=null;status={};
+  $('result').hidden=true;
+  $('dec').innerHTML='';
+  const p=document.createElement('span');p.className='pill '+r.decision;p.textContent=AR[r.decision];
+  const big=document.createElement('div');big.className='big';big.appendChild(p);
+  const why=document.createElement('p');why.textContent=r._ui.reason;
+  const n=document.createElement('p');n.className='note';n.textContent='القرار صدر قبل أي تنفيذ، وسُجّل كسجل رقم '+r.seq+'.';
+  $('dec').append(big,why,n);
+  render();
+}
+function render(){
+  const c=$('chain');c.innerHTML='';
+  chain.forEach((r,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='row';b.setAttribute('aria-pressed',i===sel);
+    const sq=document.createElement('span');sq.className='mono';sq.textContent='#'+r.seq;
+    const pl=document.createElement('span');pl.className='pill '+r.decision;pl.textContent=SH[r.decision];
+    const h=document.createElement('span');h.className='mono hash';h.textContent=r.hash.slice(0,20)+'…';
+    const st=document.createElement('span');const s=status[i];
+    st.className='st '+(s?(s.ok?'good':'fail'):'idle');
+    st.textContent=s?(s.ok?'✓ سليم':'✗ '+s.msg):'لم يُفحص';
+    b.append(sq,pl,h,st);b.onclick=()=>{sel=i;render();};c.appendChild(b);
+  });
+  const r=chain[sel];
+  if(!r){$('rec').textContent='';$('card').innerHTML='';return;}
+  drawCard(r);
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const f=(k,v)=>'  <b>"'+k+'"</b>: '+esc(JSON.stringify(v));
+  const keysList=['seq','ts','tenant','role','request_sha256','decision','policy','prev_hash','hash','sig'];
+  $('rec').innerHTML='{\n'+keysList.map(k=>f(k,k==='sig'?r.sig.slice(0,40)+'…':r[k])).join(',\n')+'\n}';
+  $('t1').disabled=$('t2').disabled=!chain.length;
+  $('verify').disabled=!chain.length;
+}
+async function verify(){
+  status={};let bad=0;
+  for(let i=0;i<chain.length;i++){
+    const r=chain[i];
+    const prev=i?chain[i-1].hash:ZERO;
+    const h=await sha(canon(r));
+    if(h!==r.hash){status[i]={ok:false,msg:'المحتوى لا يطابق البصمة'};bad++;continue;}
+    if(r.prev_hash!==prev){status[i]={ok:false,msg:'الارتباط بالسجل السابق مكسور'};bad++;continue;}
+    const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},keys.publicKey,unhex(r.sig),enc.encode(r.hash));
+    if(!ok){status[i]={ok:false,msg:'التوقيع غير صالح'};bad++;continue;}
+    status[i]={ok:true};
+  }
+  const res=$('result');res.hidden=false;
+  if(bad){res.className='result fail';res.textContent='فشل التحقق: '+bad+' من '+chain.length+' سجل غير سليم. أي تعديل بعد التسجيل يظهر فورًا.';}
+  else{res.className='result good';res.textContent='نجح التحقق: '+chain.length+' سجل سليم، والبصمات مترابطة، والتوقيعات صالحة.';}
+  render();
+}
+async function tamper(rehash){
+  if(sel<0)return;
+  if(!orig)orig=JSON.stringify(chain);
+  const r=chain[sel];
+  r.decision=r.decision==='ALLOW'?'BLOCK':'ALLOW';
+  if(rehash)r.hash=await sha(canon(r));
+  status={};
+  $('result').hidden=false;$('result').className='result fail';
+  $('result').textContent='عُدّل القرار في السجل #'+r.seq+(rehash?' وأُعيد حساب بصمته. اضغط «تحقق من السلسلة».':'. اضغط «تحقق من السلسلة».');
+  render();
+}
+function reset(){
+  if(orig){chain=JSON.parse(orig);orig=null;}
+  status={};$('result').hidden=true;render();
+}
+$('run').onclick=run;$('verify').onclick=verify;
+$('t1').onclick=()=>tamper(false);$('t2').onclick=()=>tamper(true);$('reset').onclick=reset;
+init();
+})();
+</script>
+
+</body>
+</html>
