@@ -7,3 +7,4 @@ nginx.conf
 .vercelignore
 .gitignore
 README-DOCKER.md
+.gitattributes

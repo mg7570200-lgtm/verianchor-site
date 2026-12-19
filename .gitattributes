@@ -1,0 +1,2 @@
+# store every file byte for byte: signed records and keys must not get CRLF
+* -text
